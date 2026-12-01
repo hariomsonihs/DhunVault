@@ -1,0 +1,17 @@
+# Dependencies & build artifacts
+node_modules/
+
+# Secrets, SSL certs & user cookies (NEVER commit to GitHub)
+cookies.txt
+.certs/
+.env
+.env.*
+!.env.example
+
+# Runtime caches, logs & temporary test files
+library-cache.json
+info_test.json
+*.log
+server.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DhunVault – Music, Videos &amp; Downloader Studio</title>
+  <meta name="description" content="DhunVault: Stream trending songs, artists, albums &amp; music videos, and download MP3 with cover art, 4K MP4, or playlists." />
+  <meta name="theme-color" content="#7c3aed" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <!-- Sidebar Overlay -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Side Navigation -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-lockup">
+        <span class="brand-badge"><i class="fa-solid fa-compact-disc"></i></span>
+        <div>
+          <div class="logo">DhunVault</div>
+          <div class="brand-sub">Music &amp; Video Studio</div>
+        </div>
+      </div>
+      <button class="close-btn" id="closeBtn" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="nav-group-label">LIBRARY</div>
+    <ul class="nav-links">
+      <li class="active" data-page="home"><i class="fa-solid fa-compass"></i> Discover Music</li>
+      <li data-page="downloader"><i class="fa-solid fa-cloud-arrow-down"></i> YT Downloader</li>
+      <li data-page="history"><i class="fa-solid fa-clock-rotate-left"></i> Downloads History</li>
+      <li data-page="about"><i class="fa-solid fa-sliders"></i> Settings &amp; Info</li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-status"><span class="dot-live"></span> Streaming &amp; Full Speed Ready</div>
+      <label class="theme-toggle">
+        <i class="fa-solid fa-moon" id="themeIcon"></i>
+        <span id="themeLabel">Dark Mode</span>
+        <input type="checkbox" id="themeSwitch" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </nav>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <button class="hamburger" id="hamburger" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+    <div class="logo-top"><i class="fa-solid fa-compact-disc"></i> DhunVault</div>
+    <div class="topbar-actions">
+      <button class="topbar-pill-btn" data-page="downloader" title="Open YouTube Downloader">
+        <i class="fa-brands fa-youtube"></i> <span>Downloader</span>
+      </button>
+      <button class="theme-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Offline Status Pill -->
+  <div class="offline-toast hidden" id="offlineToast">
+    <i class="fa-solid fa-wifi"></i>
+    <span>No internet — downloads will auto-resume when back online</span>
+  </div>
+
+  <!-- Pages -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ==================== PAGE 1: MUSIC & VIDEO LIBRARY (DISCOVER) ==================== -->
+    <section class="page active" id="page-home">
+
+      <!-- Library Search Header -->
+      <div class="lib-topbar-search">
+        <div class="lib-search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="libSearchInput" placeholder="Search songs, artists, albums or videos..." autocomplete="off" enterkeyhint="search" />
+          <button class="clear-input-btn hidden" id="libClearBtn" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <button class="lib-search-go" id="libSearchBtn">Search</button>
+      </div>
+
+      <!-- Genre Pills -->
+      <div class="genre-strip" id="libGenreStrip">
+        <button class="genre-pill active" data-genre="all">For You</button>
+        <button class="genre-pill" data-genre="bollywood">Bollywood</button>
+        <button class="genre-pill" data-genre="bhojpuri">Bhojpuri</button>
+        <button class="genre-pill" data-genre="punjabi">Punjabi</button>
+        <button class="genre-pill" data-genre="lofi">Lo-Fi</button>
+        <button class="genre-pill" data-genre="party">Party &amp; DJ</button>
+        <button class="genre-pill" data-genre="romantic">Romantic</button>
+        <button class="genre-pill" data-genre="workout">Workout</button>
+        <button class="genre-pill" data-genre="devotional">Bhakti &amp; Sufi</button>
+        <button class="genre-pill" data-genre="english">Global Pop</button>
+        <button class="genre-pill" data-genre="videos4k">4K Videos</button>
+      </div>
+
+      <!-- Library Loader / Shimmer Skeleton / Error -->
+      <div class="lib-loader-wrap hidden" id="libLoader">
+        <div class="lib-loader-status">
+          <div class="spinner"></div>
+          <p id="libLoaderText">Loading DhunVault Music Library…</p>
+        </div>
+        <div class="lib-skeleton-grid">
+          <div class="skeleton-hero"></div>
+          <div class="skeleton-row">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+          <div class="skeleton-list">
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line"></div>
+          </div>
+        </div>
+      </div>
+      <div class="error-box hidden" id="libErrorBox">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span id="libErrorMsg">Could not load library.</span>
+      </div>
+
+      <!-- Library Search Results View -->
+      <div class="lib-section hidden" id="libSearchResultsWrap">
+        <div class="section-label-row">
+          <span class="section-label"><i class="fa-solid fa-magnifying-glass"></i> <span id="libSearchTitle">Search Results</span></span>
+          <div class="search-head-actions">
+            <button class="link-btn" id="libOpenSearchInDlBtn"><i class="fa-brands fa-youtube"></i> Open in Downloader</button>
+            <button class="link-btn" id="libBackFromSearch"><i class="fa-solid fa-arrow-left"></i> Library</button>
+          </div>
+        </div>
+        <div class="lib-search-filters" id="libSearchFilterBar">
+          <button class="qchip active" data-stype="songs"><i class="fa-solid fa-music"></i> Songs Only</button>
+          <button class="qchip" data-stype="videos"><i class="fa-solid fa-film"></i> Music Videos</button>
+          <button class="qchip" data-stype="mixes"><i class="fa-solid fa-compact-disc"></i> Jukeboxes &amp; Mixes</button>
+          <button class="qchip" data-stype="all"><i class="fa-solid fa-layer-group"></i> All Results</button>
+        </div>
+        <div class="track-list" id="libSearchList"></div>
+        <div class="infinite-sentinel hidden" id="libSearchLoadMore">
+          <i class="fa-solid fa-spinner fa-spin"></i> <span>Loading more results…</span>
+        </div>
+      </div>
+
+      <!-- Library Collection View (Artist / Album / Category Detail) -->
+      <div class="lib-section hidden" id="libCollectionView">
+        <button class="link-btn" id="libBackFromCollection"><i class="fa-solid fa-arrow-left"></i> Back to Discover</button>
+        <div class="collection-hero" id="collectionHero">
+          <img id="collectionArt" src="" alt="" />
+          <div class="collection-hero-info">
+            <span class="collection-badge" id="collectionTypeBadge">COLLECTION</span>
+            <h2 id="collectionTitle">Collection</h2>
+            <p id="collectionSubtitle"></p>
+            <div class="collection-actions">
+              <button class="download-btn sm" id="collectionPlayAllBtn"><i class="fa-solid fa-play"></i> Play All</button>
+              <button class="ctrl-btn sm" id="collectionDownloadMixBtn"><i class="fa-solid fa-download"></i> Open Tracks</button>
+            </div>
+          </div>
+        </div>
+        <div class="track-list" id="collectionTrackList"></div>
+        <div class="infinite-sentinel hidden" id="collectionLoadMore">
+          <i class="fa-solid fa-spinner fa-spin"></i> <span>Loading more songs…</span>
+        </div>
+      </div>
+
+      <!-- Main Discover Dashboard -->
+      <div id="libDiscoverContent">
+
+        <!-- Studio Welcome Bar -->
+        <div class="studio-welcome">
+          <div>
+            <h2 class="studio-greeting" id="studioGreeting">Explore Music &amp; Videos</h2>
+            <p class="studio-sub">Unlimited HD streaming, offline MP3 with cover art &amp; 4K video downloads</p>
+          </div>
+          <div class="studio-stats-pill"><i class="fa-solid fa-bolt"></i> Instant Stream</div>
+        </div>
+
+        <!-- Featured Spotlight Banner -->
+        <div class="featured-banner" id="libFeaturedBanner">
+          <div class="featured-content">
+            <span class="featured-tag"><i class="fa-solid fa-sparkles"></i> FEATURED MIX</span>
+            <h2 id="featuredTitle">Arijit Love Anthems</h2>
+            <p id="featuredSub">Listen online at full quality or save MP3 / HD Video</p>
+            <div class="featured-btns">
+              <button class="featured-play-btn" id="featuredPlayBtn"><i class="fa-solid fa-play"></i> Play Now</button>
+              <button class="featured-dl-btn" data-page="downloader"><i class="fa-brands fa-youtube"></i> Paste YT Link</button>
+            </div>
+          </div>
+          <div class="featured-art-wrap">
+            <img id="featuredImg" src="" alt="" />
+          </div>
+        </div>
+
+        <!-- Categories Grid -->
+        <div class="lib-block">
+          <div class="section-label-row">
+            <span class="section-label"><i class="fa-solid fa-layer-group"></i> Browse Categories</span>
+            <span class="section-hint">Tap to explore</span>
+          </div>
+          <div class="lib-cat-grid" id="libCategoriesGrid"></div>
+        </div>
+
+        <!-- Popular Artists -->
+        <div class="lib-block">
+          <div class="section-label-row">
+            <span class="section-label"><i class="fa-solid fa-microphone-lines"></i> Popular Artists</span>
+            <span class="section-hint">Top singers</span>
+          </div>
+          <div class="artists-row" id="libArtistsGrid"></div>
+        </div>
+
+        <!-- Curated Albums & Mixes -->
+        <div class="lib-block">
+          <div class="section-label-row">
+            <span class="section-label"><i class="fa-solid fa-record-vinyl"></i> Albums &amp; Mixes</span>
+            <span class="section-hint">Curated playlists</span>
+          </div>
+          <div class="albums-grid" id="libAlbumsGrid"></div>
+        </div>
+
+        <!-- Trending Songs -->
+        <div class="lib-block">
+          <div class="section-label-row">
+            <span class="section-label"><i class="fa-solid fa-music"></i> Trending Songs</span>
+            <button class="link-btn" id="playAllTrendingBtn"><i class="fa-solid fa-play"></i> Play All</button>
+          </div>
+          <div class="track-list" id="libSongsList"></div>
+          <div class="infinite-sentinel hidden" id="libSongsLoadMore">
+            <i class="fa-solid fa-spinner fa-spin"></i> <span>Loading more songs…</span>
+          </div>
+        </div>
+
+        <!-- Trending Music Videos -->
+        <div class="lib-block">
+          <div class="section-label-row">
+            <span class="section-label"><i class="fa-solid fa-film"></i> Music Videos</span>
+            <span class="section-hint">Watch &amp; Download HD</span>
+          </div>
+          <div class="videos-grid" id="libVideosGrid"></div>
+          <div class="infinite-sentinel hidden" id="libVideosLoadMore">
+            <i class="fa-solid fa-spinner fa-spin"></i> <span>Loading more videos…</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: SEPARATE YOUTUBE DOWNLOADER ==================== -->
+    <section class="page" id="page-downloader">
+
+      <div class="hero" data-aos="fade-down">
+        <div class="hero-pill"><i class="fa-brands fa-youtube"></i> Dedicated YouTube Link &amp; Playlist Studio</div>
+        <h1>YouTube Downloader</h1>
+        <p>Paste any video, Shorts, playlist or Mix link — MP3 with cover art, 4K MP4, Trimmer &amp; ZIP</p>
+      </div>
+
+      <div class="input-card" data-aos="fade-up">
+        <div class="input-wrapper">
+          <i class="fa-brands fa-youtube input-icon"></i>
+          <input
+            type="text"
+            id="urlInput"
+            placeholder="Paste YouTube link or search song/video..."
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="search"
+          />
+          <button class="clear-input-btn hidden" id="clearInputBtn" title="Clear" aria-label="Clear input">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <button class="paste-btn" id="pasteBtn" title="Paste from clipboard" aria-label="Paste URL">
+            <i class="fa-solid fa-clipboard"></i>
+          </button>
+        </div>
+        <button class="download-btn" id="fetchBtn">
+          <i class="fa-solid fa-magnifying-glass"></i> Search / Fetch
+        </button>
+      </div>
+
+      <!-- Notification Permission Banner -->
+      <div class="notif-banner hidden" id="notifBanner">
+        <span><i class="fa-solid fa-bell"></i> Enable live download notifications</span>
+        <button class="notif-allow-btn" id="enableNotifBtn">Enable</button>
+      </div>
+
+      <!-- Restored Downloads on Page Refresh -->
+      <div class="restored-section hidden" id="restoredSection">
+        <div class="restored-header">
+          <span><i class="fa-solid fa-rotate"></i> Active / Recent Downloads</span>
+          <button class="qchip" id="dismissRestoredBtn">Hide</button>
+        </div>
+        <div class="restored-list" id="restoredList"></div>
+      </div>
+
+      <!-- Loading State -->
+      <div class="loader-wrap hidden" id="loader">
+        <div class="spinner"></div>
+        <p id="loaderText">Fetching video info…</p>
+      </div>
+
+      <!-- Error -->
+      <div class="error-box hidden" id="errorBox">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span id="errorMsg">Something went wrong.</span>
+      </div>
+
+      <!-- Downloader Idle Info Cards (when no link pasted yet) -->
+      <div class="home-discover" id="homeDiscover">
+        <div class="discover-block">
+          <div class="section-label-row">
+            <span class="section-label"><i class="fa-solid fa-layer-group"></i> Downloader Tools</span>
+            <button class="link-btn" data-page="home"><i class="fa-solid fa-compass"></i> Browse Music Library</button>
+          </div>
+          <div class="category-grid">
+            <div class="cat-card" data-cat-focus="song">
+              <div class="cat-icon pink"><i class="fa-solid fa-music"></i></div>
+              <div class="cat-title">MP3 &amp; M4A</div>
+              <div class="cat-desc">Up to 320kbps with Cover Art &amp; ID3 tags</div>
+            </div>
+            <div class="cat-card" data-cat-focus="video">
+              <div class="cat-icon purple"><i class="fa-solid fa-film"></i></div>
+              <div class="cat-title">HD &amp; 4K MP4</div>
+              <div class="cat-desc">144p–2160p with sound, poster &amp; subtitles</div>
+            </div>
+            <div class="cat-card" data-cat-focus="playlist">
+              <div class="cat-icon blue"><i class="fa-solid fa-list-ul"></i></div>
+              <div class="cat-title">Playlist &amp; ZIP</div>
+              <div class="cat-desc">Select All, Queue, or Single .ZIP bundle</div>
+            </div>
+            <div class="cat-card" data-cat-focus="trim">
+              <div class="cat-icon amber"><i class="fa-solid fa-scissors"></i></div>
+              <div class="cat-title">Clip Trimmer</div>
+              <div class="cat-desc">Cut Start–End + Pause, Resume &amp; Auto-Retry</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Results inside Downloader -->
+      <div class="search-section hidden" id="searchSection">
+        <div class="search-header">
+          <button class="back-home-btn" data-back-home title="Reset Downloader"><i class="fa-solid fa-arrow-left"></i></button>
+          <h3 id="searchHeading">Search Results</h3>
+          <span class="selected-pill" id="searchCountPill">0 results</span>
+        </div>
+        <div class="search-list" id="searchList"></div>
+      </div>
+
+      <!-- Video Preview -->
+      <div class="video-preview hidden" id="videoPreview" data-aos="zoom-in">
+        <div class="section-label-row">
+          <span class="section-label"><i class="fa-solid fa-circle-play"></i> Selected Media</span>
+          <button class="link-btn" data-back-home><i class="fa-solid fa-arrow-left"></i> Clear</button>
+        </div>
+        <div class="preview-card">
+          <img id="thumbnail" src="" alt="Thumbnail" loading="lazy" />
+          <div class="preview-info">
+            <h3 id="videoTitle"></h3>
+            <div class="meta">
+              <span><i class="fa-solid fa-user"></i> <span id="videoAuthor"></span></span>
+              <span><i class="fa-solid fa-clock"></i> <span id="videoDuration"></span></span>
+              <span><i class="fa-solid fa-eye"></i> <span id="videoViews"></span></span>
+            </div>
+            <div class="meta-tag-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> HD Poster, Artist &amp; Album Tags Included</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clip Trimmer & Subtitles Controls -->
+      <div class="extras-grid hidden" id="extrasSection">
+        <div class="extra-card" id="trimCard">
+          <div class="extra-head" id="trimToggleBtn">
+            <span><i class="fa-solid fa-scissors"></i> Trim Clip / Ringtone</span>
+            <span class="extra-badge" id="trimStatusBadge">Full</span>
+          </div>
+          <div class="extra-body hidden" id="trimBody">
+            <div class="trim-inputs">
+              <div class="trim-field">
+                <label for="trimStart">Start (e.g. 0:30)</label>
+                <input type="text" id="trimStart" placeholder="0:00" />
+              </div>
+              <div class="trim-field">
+                <label for="trimEnd">End (e.g. 1:15)</label>
+                <input type="text" id="trimEnd" placeholder="Full" />
+              </div>
+            </div>
+            <div class="trim-presets">
+              <button class="qchip active" data-trim="full">Full</button>
+              <button class="qchip" data-trim="30">First 30s</button>
+              <button class="qchip" data-trim="60">First 1m</button>
+              <button class="qchip" data-trim="clear">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="extra-card hidden" id="subtitlesCard">
+          <div class="extra-head" id="subToggleBtn">
+            <span><i class="fa-solid fa-closed-captioning"></i> Subtitles / Lyrics</span>
+            <span class="extra-badge" id="subCountBadge">0 langs</span>
+          </div>
+          <div class="extra-body hidden" id="subBody">
+            <div class="sub-row">
+              <select id="subLangSelect" class="sub-select"></select>
+              <button class="ctrl-btn" id="downloadSrtBtn">
+                <i class="fa-solid fa-file-lines"></i> .SRT
+              </button>
+            </div>
+            <label class="embed-sub-label">
+              <input type="checkbox" id="embedSubCheck" />
+              <span>Embed selected subtitle into MP4 downloads</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Format Tabs -->
+      <div class="formats-section hidden" id="formatsSection">
+        <div class="tab-bar" data-aos="fade-up">
+          <button class="tab-btn active" data-tab="audio">
+            <i class="fa-solid fa-music"></i> Audio
+          </button>
+          <button class="tab-btn" data-tab="video">
+            <i class="fa-solid fa-film"></i> Video
+          </button>
+        </div>
+        <div class="tab-panel active" id="tab-audio">
+          <div class="formats-grid" id="audioGrid"></div>
+        </div>
+        <div class="tab-panel" id="tab-video">
+          <div class="formats-grid" id="videoGrid"></div>
+        </div>
+      </div>
+
+      <!-- Playlist Queue Section -->
+      <div class="playlist-section hidden" id="playlistSection">
+        <div class="section-label-row">
+          <span class="section-label"><i class="fa-solid fa-list-ul"></i> Playlist Queue</span>
+          <button class="link-btn" data-back-home><i class="fa-solid fa-arrow-left"></i> Clear</button>
+        </div>
+        <div class="playlist-header-card">
+          <div class="playlist-title-row">
+            <div class="playlist-icon"><i class="fa-solid fa-list-ul"></i></div>
+            <div class="playlist-title-info">
+              <h3 id="playlistTitle">Playlist</h3>
+              <div class="playlist-meta" id="playlistMeta">0 videos</div>
+            </div>
+            <button class="single-mode-btn hidden" id="singleVideoBtn" title="Load only this video">
+              <i class="fa-solid fa-video"></i> Single
+            </button>
+          </div>
+
+          <div class="queue-quality-box">
+            <div class="queue-type-tabs">
+              <button class="qtype-btn active" data-qtype="audio">
+                <i class="fa-solid fa-music"></i> Audio
+              </button>
+              <button class="qtype-btn" data-qtype="video">
+                <i class="fa-solid fa-film"></i> Video (With Sound)
+              </button>
+            </div>
+            <div class="queue-qualities" id="queueQualities"></div>
+          </div>
+
+          <div class="queue-toolbar">
+            <label class="select-all-label">
+              <input type="checkbox" id="selectAllCheck" checked />
+              <span>Select All</span>
+            </label>
+            <span class="selected-pill" id="selectedCountPill">0 selected</span>
+          </div>
+
+          <div class="queue-cta-row">
+            <div class="queue-btn-pair">
+              <button class="download-btn" id="startQueueBtn">
+                <i class="fa-solid fa-download"></i> Queue (0)
+              </button>
+              <button class="zip-btn" id="startZipBtn">
+                <i class="fa-solid fa-file-zipper"></i> Single ZIP (0)
+              </button>
+            </div>
+            <div id="zipProgressContainer"></div>
+            <div class="queue-running-controls hidden" id="queueRunningControls">
+              <div class="queue-overall-status" id="queueOverallStatus">Preparing queue…</div>
+              <div class="dl-actions-row">
+                <button class="ctrl-btn pause" id="pauseQueueBtn">
+                  <i class="fa-solid fa-pause"></i> Pause Queue
+                </button>
+                <button class="ctrl-btn cancel" id="cancelQueueBtn">
+                  <i class="fa-solid fa-xmark"></i> Stop Queue
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="playlist-list" id="playlistList"></div>
+        <button class="ctrl-btn hidden" id="loadMoreBtn">
+          <i class="fa-solid fa-plus"></i> Load More Videos
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ==================== PAGE 3: HISTORY ==================== -->
+    <section class="page" id="page-history">
+      <div class="page-header" data-aos="fade-down">
+        <h2><i class="fa-solid fa-clock-rotate-left"></i> Download History</h2>
+        <button class="clear-btn" id="clearHistory">Clear All</button>
+      </div>
+      <div class="history-tools">
+        <div class="history-search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="historySearch" placeholder="Search history..." />
+        </div>
+        <div class="history-filters">
+          <button class="qchip active" data-hfilter="all">All</button>
+          <button class="qchip" data-hfilter="audio">Audio</button>
+          <button class="qchip" data-hfilter="video">Video</button>
+        </div>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+    <!-- ==================== PAGE 4: SETTINGS & ABOUT ==================== -->
+    <section class="page" id="page-about">
+      <div class="settings-stack">
+        <div class="about-card" data-aos="fade-up">
+          <div class="about-logo"><i class="fa-solid fa-compact-disc"></i></div>
+          <h2>DhunVault</h2>
+          <p>Your personal Music &amp; Video Library + High-Speed YouTube Studio. Stream tracks, browse artists &amp; albums, or download MP3, 4K MP4 &amp; Playlist ZIPs.</p>
+          <div class="about-features">
+            <div class="feat"><i class="fa-solid fa-headphones"></i> Direct Stream</div>
+            <div class="feat"><i class="fa-solid fa-bolt"></i> Full Speed</div>
+            <div class="feat"><i class="fa-solid fa-file-zipper"></i> Playlist ZIP</div>
+            <div class="feat"><i class="fa-solid fa-scissors"></i> Clip Trimmer</div>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3><i class="fa-solid fa-shield-halved"></i> Mobile HTTPS &amp; Connection URLs</h3>
+          <p class="settings-desc">Open HTTPS on your phone for Clipboard Paste, PWA Install App, and Web Notifications (tap Proceed once if self-signed warning appears).</p>
+          <div class="url-list" id="serverUrlsList">Loading server URLs…</div>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-head-row">
+            <h3><i class="fa-solid fa-cookie-bite"></i> YouTube Cookies (cookies.txt)</h3>
+            <span class="selected-pill" id="cookiesStatusPill">Checking…</span>
+          </div>
+          <p class="settings-desc">Optional: Upload or paste Netscape-format <code>cookies.txt</code> to play/download age-restricted or sign-in checked videos.</p>
+          <textarea id="cookiesTextarea" class="cookies-textarea" rows="4" placeholder="Paste cookies.txt content here..."></textarea>
+          <div class="cookies-actions">
+            <label class="ctrl-btn">
+              <i class="fa-solid fa-upload"></i> Upload File
+              <input type="file" id="cookiesFileInput" accept=".txt" hidden />
+            </label>
+            <button class="ctrl-btn resume" id="saveCookiesBtn"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            <button class="ctrl-btn cancel" id="clearCookiesBtn"><i class="fa-solid fa-trash"></i> Clear</button>
+          </div>
+        </div>
+
+        <p class="disclaimer"><i class="fa-solid fa-circle-info"></i> For personal use only. Respect copyright laws.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mini Active Download Bar -->
+  <div class="mini-dl-bar hidden" id="miniDlBar">
+    <div class="mini-dl-info">
+      <div class="mini-dl-title" id="miniDlTitle">Downloading…</div>
+      <div class="mini-dl-sub" id="miniDlSub">0%</div>
+    </div>
+    <button class="mini-dl-btn" id="miniDlToggle" aria-label="Pause or resume">
+      <i class="fa-solid fa-pause"></i>
+    </button>
+  </div>
+
+  <!-- Persistent Music Mini-Player Bar -->
+  <div class="player-bar hidden" id="playerBar">
+    <audio id="audioPlayerEl" preload="metadata"></audio>
+    <div class="player-progress-row">
+      <input type="range" id="playerSeek" class="player-seek" min="0" max="100" value="0" />
+    </div>
+    <div class="player-main-row">
+      <div class="player-track-click" id="playerTrackOpen" title="Open Now Playing">
+        <div class="player-thumb-wrap">
+          <img id="playerThumb" class="player-thumb" src="" alt="" />
+          <div class="eq-bars" id="playerEq"><span></span><span></span><span></span></div>
+        </div>
+        <div class="player-meta">
+          <div class="player-title" id="playerTitle">Not Playing</div>
+          <div class="player-artist-row">
+            <span class="player-artist" id="playerArtist">—</span>
+            <span class="player-time-badge"><span id="playerTimeCur">0:00</span> / <span id="playerTimeDur">0:00</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="player-controls">
+        <button class="p-btn hide-xs" id="playerShuffleBtn" title="Shuffle" aria-label="Shuffle"><i class="fa-solid fa-shuffle"></i></button>
+        <button class="p-btn" id="playerPrevBtn" aria-label="Previous"><i class="fa-solid fa-backward-step"></i></button>
+        <button class="p-btn play" id="playerPlayBtn" aria-label="Play or Pause"><i class="fa-solid fa-play"></i></button>
+        <button class="p-btn" id="playerNextBtn" aria-label="Next"><i class="fa-solid fa-forward-step"></i></button>
+        <button class="p-btn" id="playerWatchBtn" title="Watch Video" aria-label="Watch Video"><i class="fa-solid fa-video"></i></button>
+        <button class="p-btn dl hide-xs" id="playerDlBtn" title="Download" aria-label="Download"><i class="fa-solid fa-download"></i></button>
+        <button class="p-btn" id="playerExpandBtn" title="Expand Player" aria-label="Expand Now Playing"><i class="fa-solid fa-chevron-up"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Expandable Now Playing Modal -->
+  <div class="np-backdrop hidden" id="nowPlayingModal">
+    <div class="np-blur-bg" id="npBackdrop"></div>
+    <div class="np-shell">
+      <div class="np-topbar">
+        <button class="np-icon-btn" id="npCloseBtn" aria-label="Minimize player"><i class="fa-solid fa-chevron-down"></i></button>
+        <div class="np-source-label">
+          <span class="np-dot"></span>
+          <span id="npSourceText">NOW PLAYING FROM DHUNVAULT</span>
+        </div>
+        <button class="np-icon-btn" id="npDlQuickBtn" title="Download options" aria-label="Download options"><i class="fa-solid fa-ellipsis"></i></button>
+      </div>
+
+      <div class="np-body">
+        <div class="np-left-col">
+          <div class="np-art-frame">
+            <img id="npArt" src="" alt="" />
+          </div>
+          <div class="np-track-header">
+            <div class="np-title-block">
+              <h2 id="npTitle">Select a Track</h2>
+              <p id="npArtist">—</p>
+            </div>
+            <button class="np-mode-pill" id="npWatchBtn"><i class="fa-solid fa-video"></i> Video</button>
+          </div>
+
+          <div class="np-seek-wrap">
+            <input type="range" id="npSeek" class="np-seek" min="0" max="100" value="0" />
+            <div class="np-times">
+              <span id="npCur">0:00</span>
+              <span id="npDur">0:00</span>
+            </div>
+          </div>
+
+          <div class="np-transport">
+            <button class="np-ctrl-btn" id="npShuffleBtn" title="Shuffle" aria-label="Shuffle"><i class="fa-solid fa-shuffle"></i></button>
+            <button class="np-ctrl-btn lg" id="npPrevBtn" aria-label="Previous"><i class="fa-solid fa-backward-step"></i></button>
+            <button class="np-play-btn" id="npPlayBtn" aria-label="Play or Pause"><i class="fa-solid fa-play"></i></button>
+            <button class="np-ctrl-btn lg" id="npNextBtn" aria-label="Next"><i class="fa-solid fa-forward-step"></i></button>
+            <button class="np-ctrl-btn" id="npRepeatBtn" title="Repeat: Off" aria-label="Repeat"><i class="fa-solid fa-repeat"></i></button>
+          </div>
+
+          <div class="np-quick-actions">
+            <button class="download-btn sm" id="npDlMp3Btn"><i class="fa-solid fa-music"></i> Save MP3</button>
+            <button class="zip-btn sm" id="npDlMp4Btn"><i class="fa-solid fa-film"></i> Save MP4</button>
+          </div>
+        </div>
+
+        <div class="np-right-col">
+          <div class="np-queue-head">
+            <span><i class="fa-solid fa-list-ol"></i> Up Next Queue</span>
+            <span class="np-queue-count" id="npQueueCount">0 tracks</span>
+          </div>
+          <div class="np-queue-list" id="npQueueList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cinema Video Theater Modal -->
+  <div class="modal-backdrop hidden" id="videoModal">
+    <div class="video-modal-card cinema">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <span class="cinema-badge"><i class="fa-solid fa-clapperboard"></i> NOW WATCHING</span>
+          <div class="modal-title" id="vModalTitle">Music Video</div>
+          <div class="modal-sub" id="vModalArtist"></div>
+        </div>
+        <button class="close-btn" id="vModalClose" aria-label="Close video"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="cinema-layout">
+        <div class="cinema-main">
+          <div class="video-stage">
+            <div class="video-stage-loader hidden" id="vModalLoader">
+              <div class="spinner"></div>
+              <span id="vModalLoaderText">Buffering HD video stream…</span>
+            </div>
+            <video id="modalVideoEl" controls playsinline></video>
+          </div>
+          <div class="cinema-controls-bar">
+            <div class="cinema-transport-group">
+              <button class="ctrl-btn sm" id="vModalPrev" title="Previous Video"><i class="fa-solid fa-backward-step"></i> Prev</button>
+              <button class="ctrl-btn sm" id="vModalNext" title="Next Video">Next <i class="fa-solid fa-forward-step"></i></button>
+            </div>
+            <div class="cinema-quality-group" id="vModalQualityBar" title="Streaming Video Quality">
+              <span class="cq-label"><i class="fa-solid fa-gear"></i> Quality:</span>
+              <button class="cq-btn" data-vq="360">360p</button>
+              <button class="cq-btn active" data-vq="480">480p</button>
+              <button class="cq-btn" data-vq="720">720p</button>
+              <button class="cq-btn" data-vq="1080">1080p</button>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="ctrl-btn sm" id="vModalToAudio"><i class="fa-solid fa-headphones"></i> Audio Only</button>
+            <button class="download-btn sm" id="vModalDlMp4"><i class="fa-solid fa-film"></i> Download MP4</button>
+            <button class="zip-btn sm" id="vModalDlMp3"><i class="fa-solid fa-music"></i> Download MP3</button>
+            <button class="ctrl-btn sm" id="vModalOpenDownloader"><i class="fa-solid fa-sliders"></i> Studio / All Formats</button>
+          </div>
+        </div>
+        <aside class="cinema-upnext">
+          <div class="cinema-upnext-head"><i class="fa-solid fa-forward"></i> Up Next Videos</div>
+          <div class="cinema-upnext-list" id="vModalUpNextList"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Library Download Sheet -->
+  <div class="modal-backdrop hidden" id="quickDlModal">
+    <div class="quick-dl-card">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <div class="modal-title" id="qDlTitle">Download Track</div>
+          <div class="modal-sub" id="qDlArtist">Choose instant quality or open full studio</div>
+        </div>
+        <button class="close-btn" id="qDlClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="quick-dl-options">
+        <button class="quick-opt-btn" id="qDlMp3High">
+          <span class="cat-icon pink"><i class="fa-solid fa-music"></i></span>
+          <div><strong>MP3 320kbps</strong><small>Studio Quality + Cover Art &amp; Tags</small></div>
+        </button>
+        <button class="quick-opt-btn" id="qDlMp4Hd">
+          <span class="cat-icon purple"><i class="fa-solid fa-film"></i></span>
+          <div><strong>MP4 720p HD</strong><small>With Sound + Poster &amp; Tags</small></div>
+        </button>
+        <button class="quick-opt-btn" id="qDlOpenStudio">
+          <span class="cat-icon blue"><i class="fa-solid fa-sliders"></i></span>
+          <div><strong>All Qualities &amp; Trimmer</strong><small>Open in YouTube Downloader (4K, Subtitles, Trim)</small></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav (mobile) -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-page="home"><i class="fa-solid fa-compass"></i><span>Discover</span></button>
+    <button class="bnav-btn" data-page="downloader"><i class="fa-brands fa-youtube"></i><span>Downloader</span></button>
+    <button class="bnav-btn" data-page="history"><i class="fa-solid fa-clock-rotate-left"></i><span>History</span></button>
+    <button class="bnav-btn" data-page="about"><i class="fa-solid fa-sliders"></i><span>Settings</span></button>
+  </nav>
+
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

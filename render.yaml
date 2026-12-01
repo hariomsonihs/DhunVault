@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: dhunvault
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DISABLE_LOCAL_HTTPS
+        value: "1"
+      - key: ADMIN_SECRET
+        generateValue: true
+      - key: COOKIES_TXT
+        sync: false

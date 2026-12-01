@@ -1,0 +1,9 @@
+node_modules
+cookies.txt
+.certs
+.env
+.env.*
+library-cache.json
+info_test.json
+*.log
+.git
